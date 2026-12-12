@@ -16,7 +16,7 @@ const {
 const { STYLE, TEMPLATE } = await import(`./ld-style.js${V}`);
 
 // The pages that aren't lists.
-const OTHER_PAGES = ["insights", "settings"];
+const OTHER_PAGES = ["search", "insights", "settings"];
 // How long Undo is offered after an action.
 const UNDO_MS = 8000;
 // A failure is a run's when it's timed within this of the run (both are the
@@ -108,6 +108,7 @@ export class LogDoctorPanel extends HTMLElement {
     this._hass = hass;
     this._el("settings").hass = hass;
     this._el("insights").hass = hass;
+    this._el("search").hass = hass;
     if (first) this._formatters();
     if (this.isConnected) {
       this._subscribeAll();

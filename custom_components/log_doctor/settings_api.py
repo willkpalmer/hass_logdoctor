@@ -21,6 +21,10 @@ and for the panel's Insights page:
   (weekly_digest.py), noisiest integrations included
 - log_doctor/insights/send_digest - send the weekly digest now
 
+and for the panel's Search page:
+
+- log_doctor/search - search every log for some text (log_search.py)
+
 The OpenAI API key is never sent to the browser: the page only learns
 whether one is set, and sends a new key (or a request to remove it) only
 when the user changes it.
@@ -39,6 +43,7 @@ from homeassistant.helpers import entity_registry as er
 
 from .config_flow import _build_schema, validate_schedule
 from .const import (
+    CONF_LOG_PATH,
     RUNNING_VERSION,
     installed_version,
     CONF_WEEKLY_DIGEST,
@@ -52,6 +57,7 @@ from .const import (
     DOMAIN,
     SEVERITY_LEVELS,
 )
+from .log_search import SearchError, async_search_logs
 from .paths import failure_log_path, reviews_dir
 from .weekly_digest import async_build_digest
 
@@ -68,6 +74,7 @@ WS_CLEAR_HISTORY = "log_doctor/settings/clear_history"
 WS_STATUS = "log_doctor/settings/status"
 WS_INSIGHTS = "log_doctor/insights/get"
 WS_SEND_DIGEST = "log_doctor/insights/send_digest"
+WS_SEARCH = "log_doctor/search"
 
 # Insights ranges: (points, one per hour or day).
 _RANGES = {"24h": (24, "hour"), "7d": (7 * 24, "hour"), "30d": (30, "day")}
@@ -83,6 +90,7 @@ def async_setup(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_status)
     websocket_api.async_register_command(hass, websocket_insights)
     websocket_api.async_register_command(hass, websocket_send_digest)
+    websocket_api.async_register_command(hass, websocket_search)
 
 
 def _entry(
@@ -348,3 +356,38 @@ async def websocket_send_digest(
     connection.send_result(
         msg["id"], {"title": digest.title, "last_sent": coordinator.store.data.last_digest}
     )
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): WS_SEARCH,
+        vol.Required("query"): vol.All(str, vol.Length(min=1, max=500)),
+        vol.Optional("case_sensitive", default=False): bool,
+        vol.Optional("regex", default=False): bool,
+    }
+)
+@websocket_api.async_response
+async def websocket_search(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    if (entry := _entry(hass, connection, msg["id"])) is None:
+        return
+    coordinator = _coordinator(hass, entry)
+    log_path = (
+        coordinator.log_path
+        if coordinator is not None
+        else _current_options(entry).get(CONF_LOG_PATH) or hass.config.path("home-assistant.log")
+    )
+    try:
+        result = await async_search_logs(
+            hass,
+            msg["query"],
+            log_path=log_path,
+            case_sensitive=msg["case_sensitive"],
+            regex=msg["regex"],
+        )
+    except SearchError as err:
+        connection.send_error(msg["id"], "invalid_query", str(err))
+        return
+    connection.send_result(msg["id"], result)

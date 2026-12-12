@@ -9,6 +9,7 @@
 //   ld-style.js     the main page's styles and markup
 //   ld-panel.js     <log-doctor-panel>: view buttons, lists, actions
 //   ld-insights.js  <log-doctor-insights>: the Insights page
+//   ld-search.js    <log-doctor-search>: the Search page
 //   ld-settings.js  <log-doctor-settings>: the Settings page
 //
 // The pages, in this order. Seven are reviewable lists with Open and
@@ -32,7 +33,8 @@
 //   #reboots   Restart history - each Home Assistant restart's shutdown and
 //              startup times: the windows Startup & shutdown goes by
 //
-// then #insights - warnings and errors over time, and a preview of the
+// then #search - search every log for some text - #insights - warnings
+// and errors over time, and a preview of the
 // weekly digest with the noisiest integrations - and #settings, all of WP
 // Log Doctor's settings.
 //
@@ -53,15 +55,17 @@
 // too short for that, e.g. a phone held sideways).
 
 const V = new URL(import.meta.url).search;
-const [{ LogDoctorPanel }, { LogDoctorInsights }, { LogDoctorSettings }] = await Promise.all([
+const [{ LogDoctorPanel }, { LogDoctorInsights }, { LogDoctorSettings }, { LogDoctorSearch }] = await Promise.all([
   import(`./ld-panel.js${V}`),
   import(`./ld-insights.js${V}`),
   import(`./ld-settings.js${V}`),
+  import(`./ld-search.js${V}`),
 ]);
 
 for (const [name, element] of [
   ["log-doctor-settings", LogDoctorSettings],
   ["log-doctor-insights", LogDoctorInsights],
+  ["log-doctor-search", LogDoctorSearch],
   ["log-doctor-panel", LogDoctorPanel],
 ]) {
   if (!customElements.get(name)) customElements.define(name, element);

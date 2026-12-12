@@ -241,7 +241,7 @@ a:hover { text-decoration: underline; }
 .label { display: none; }
 td.num a { font-variant-numeric: tabular-nums; }
 .errors { color: var(--error-color, #db4437); }
-log-doctor-insights { flex: 1 1 auto; min-height: 0; overflow: auto; }
+log-doctor-insights, log-doctor-search { flex: 1 1 auto; min-height: 0; overflow: auto; }
 
 /* Phones: one card per entry; the column headers become sort buttons. */
 @media (max-width: 700px) {
@@ -304,12 +304,14 @@ export const TEMPLATE = `
     <button class="view" data-view="health">Devices &amp; integrations<span class="count" data-count="health"></span></button>
     <button class="view" data-view="backups">Backups<span class="count" data-count="backups"></span></button>
     <button class="view" data-view="reboots">Restart history</button>
+    <button class="view" data-view="search" title="Search all of Home Assistant's logs for some text">Search</button>
     <button class="view" data-view="insights">Insights</button>
     <button class="view" data-view="settings">Settings</button>
     <button class="view scan" data-action="scan-now" title="Scan the logs now, as the daily scan does; the lists update as soon as it's done">Scan now</button>
   </nav>
   <log-doctor-settings data-el="settings" hidden></log-doctor-settings>
   <log-doctor-insights data-el="insights" hidden></log-doctor-insights>
+  <log-doctor-search data-el="search" hidden></log-doctor-search>
   <div class="card" data-el="list-card">
     <div class="sections" data-el="sections" hidden>
       <button class="section" data-view="failures">Failures<span class="count" data-section-count="failures"></span></button>

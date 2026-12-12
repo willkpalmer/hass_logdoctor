@@ -26,6 +26,7 @@ export const SWS = {
   STATUS: "log_doctor/settings/status",
   INSIGHTS: "log_doctor/insights/get",
   SEND_DIGEST: "log_doctor/insights/send_digest",
+  SEARCH: "log_doctor/search",
 };
 
 // Rows rendered at once; "Show more" adds this many again.

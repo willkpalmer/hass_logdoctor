@@ -315,7 +315,7 @@ works in the Companion app) collects everything Log Doctor reports into
 lists you can work through. Switch between them with the buttons at the top
 (or go straight to `/log-doctor#logs`, `#restarts`, `#failures` or
 `#runs` (the Automations page's two sections), `#health`, `#backups`,
-`#reboots`, `#insights` or `#settings`). Each list's button shows how many
+`#reboots`, `#search`, `#insights` or `#settings`). Each list's button shows how many
 entries are open, in red when any of them is an error (an error or
 critical log message, an automation failure, an offline device or a
 failed integration, a backup problem).
@@ -806,6 +806,28 @@ come back.
 This page is a record for you: archiving or deleting entries doesn't
 change how log messages are classified, which always uses the restarts
 Log Doctor keeps internally.
+
+### Search
+
+Search all of Home Assistant's logs for some text (`/log-doctor#search`):
+an IP address, an entity id, a device's name, an error message - anything.
+Every line containing it is found, not only warnings and errors, in:
+
+- `home-assistant.log`, and `home-assistant.log.1` (the previous run's);
+- on Home Assistant OS / Supervised, every log on Settings → System →
+  Logs: Supervisor, Host, DNS, Audio, CLI, Multicast and each add-on's
+  (the newest 20,000 lines of each - as much as the Supervisor keeps for
+  most). These are searched whether or not the scans check them.
+
+The search ignores case unless you tick **Match case**; tick **Regular
+expression** to search with one (Python syntax, e.g. `timeout|timed out`).
+Matches are listed newest first, across all the logs, with the text
+highlighted, the line's time and level (a traceback line gets its log
+entry's), and which log it's in; click one to see the lines around it. The
+buttons above the list show how many matches each log has - click one to
+see only that log's (a log that couldn't be read is marked ⚠). Up to 500
+matches per log (the newest) are shown, and **Download matches** saves
+those shown as a text file. Your last search is remembered in the browser.
 
 ### Insights
 
