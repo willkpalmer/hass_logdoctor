@@ -18,7 +18,8 @@ from custom_components.log_doctor.weekly_digest import async_build_digest
 async def _coordinator(hass, tmp_path, text_holder, stats=None):
     log = tmp_path / "home-assistant.log"
     log.write_text("")
-    coordinator_module.supervisor_available = lambda: True
+    coordinator_module.supervisor_available = lambda _hass: True
+    coordinator_module.supervisor_unavailable_reason = lambda _hass: None
 
     async def sources(_hass):
         return [("addons/core_mosquitto/logs", "Mosquitto broker")]

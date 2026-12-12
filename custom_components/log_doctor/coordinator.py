@@ -45,7 +45,12 @@ from .digest import (
     build_notification_digest,
     build_scan_summary,
 )
-from .hassio_client import async_fetch_all_logs, async_list_all_sources, supervisor_available
+from .hassio_client import (
+    async_fetch_all_logs,
+    async_list_all_sources,
+    supervisor_available,
+    supervisor_unavailable_reason,
+)
 from .investigation import async_investigate_report
 from .knowledge_base import match_known_issue
 from .log_parser import (
@@ -153,7 +158,13 @@ class LogDoctorCoordinator(DataUpdateCoordinator[ScanResult]):
 
         sources_checked: list[LogSourceSummary] = []
         supervisor_sources: set[str] = set()
-        if self.include_supervisor_logs and supervisor_available():
+        unavailable = supervisor_unavailable_reason(self.hass) if self.include_supervisor_logs else None
+        if unavailable:
+            # A Supervisor install whose logs can't be read: say so.
+            sources_checked.append(
+                LogSourceSummary(name="Supervisor, Host and add-on logs", lines_read=0, ok=False, note=unavailable)
+            )
+        if self.include_supervisor_logs and supervisor_available(self.hass):
             sources = await async_list_all_sources(self.hass)
             # The GDrive Backup Utility add-on's log: only lines in Home
             # Assistant's format, which drops lines from before its v0.9.0.

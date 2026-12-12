@@ -27,7 +27,12 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from .hassio_client import async_fetch_log_text, async_list_all_sources, supervisor_available
+from .hassio_client import (
+    async_fetch_log_text,
+    async_list_all_sources,
+    supervisor_available,
+    supervisor_unavailable_reason,
+)
 from .log_parser import line_timestamp
 
 _LOGGER = logging.getLogger(__name__)
@@ -164,7 +169,7 @@ async def async_search_logs(
     files = [("ha", "Home Assistant", log_path), ("ha_previous", "Home Assistant (previous run)", f"{log_path}.1")]
     found = await hass.async_add_executor_job(_search_files, files, pattern)
 
-    supervisor = include_supervisor and supervisor_available()
+    supervisor = include_supervisor and supervisor_available(hass)
     if supervisor:
         sources = await async_list_all_sources(hass)
         texts = await asyncio.gather(
@@ -190,6 +195,8 @@ async def async_search_logs(
         "case_sensitive": case_sensitive,
         "regex": regex,
         "supervisor": supervisor,
+        # A Supervisor install whose logs couldn't be searched, and why.
+        "supervisor_unavailable": supervisor_unavailable_reason(hass) if include_supervisor else None,
         "searched_at": started.isoformat(),
         "took_ms": int((dt_util.utcnow() - started).total_seconds() * 1000),
         "sources": [source.summary() for source in found],

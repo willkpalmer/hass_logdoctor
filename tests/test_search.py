@@ -65,7 +65,7 @@ async def test_supervisor_and_addon_logs(hass, tmp_path, monkeypatch):
         assert max_lines == log_search.SEARCH_LOG_LINES
         return texts[path]
 
-    monkeypatch.setattr(log_search, "supervisor_available", lambda: True)
+    monkeypatch.setattr(log_search, "supervisor_available", lambda _hass: True)
     monkeypatch.setattr(log_search, "async_list_all_sources", sources)
     monkeypatch.setattr(log_search, "async_fetch_log_text", fetch)
     result = await async_search_logs(hass, "zigbee", log_path=str(tmp_path / "home-assistant.log"))

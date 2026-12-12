@@ -268,7 +268,9 @@ export class LogDoctorSearch extends HTMLElement {
     left.append(
       this._el("h2", "", summary),
       this._el("div", "sub", `${num(lines)} lines searched in ${(res.took_ms / 1000).toFixed(1)} s`
-        + (res.supervisor ? "" : " · Supervisor and add-on logs aren't available on this installation")
+        + (res.supervisor ? "" : res.supervisor_unavailable
+          ? ` · Supervisor and add-on logs couldn't be searched: ${res.supervisor_unavailable}`
+          : " · Supervisor and add-on logs aren't available on this installation")
         + (res.truncated ? ` · showing the newest ${num(res.results.length)} matches (at most 500 per log)` : "")),
     );
     head.appendChild(left);

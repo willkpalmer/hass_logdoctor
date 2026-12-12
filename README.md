@@ -965,9 +965,19 @@ covers more than just Home Assistant Core - Supervisor, Host, the DNS/
 Audio/CLI/Multicast plugins, and each add-on all keep their own separate
 logs, none of which are plain files Home Assistant Core can read. Log
 Doctor reaches them the same way that Settings page does: through the
-Supervisor's internal API (`SUPERVISOR`/`SUPERVISOR_TOKEN`, injected into
-the Core container automatically - no token or extra setup needed on your
-end).
+Supervisor's API, using Home Assistant's own connection to the Supervisor
+(from its Supervisor integration - over the Supervisor's Unix socket on
+current releases). There's no token or extra setup needed on your end, and
+Log Doctor never uses the `SUPERVISOR_TOKEN` itself, whose use is
+deprecated (Home Assistant raises a Repairs issue when something calls the
+Supervisor with it).
+
+That connection is internal to Home Assistant, so if a release changes it
+(or the Supervisor integration isn't set up), Log Doctor skips these logs
+rather than failing: the scan carries on with `home-assistant.log`, the
+header warns that a log source couldn't be read, the last scan's details on
+Settings say why ("Supervisor, Host and add-on logs: unavailable"), and the
+Search page says these logs couldn't be searched.
 
 A couple of things are different for these sources compared to
 `home-assistant.log`:
